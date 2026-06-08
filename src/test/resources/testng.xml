@@ -1,0 +1,8 @@
+<!DOCTYPE suite SYSTEM "http://testng.org/testng-1.0.dtd">
+<suite name="All Tests" parallel="methods" thread-count="10">
+    <test name="api-tests">
+        <classes>
+            <class name="io.github.ksf.runner.TestRunner"/>
+        </classes>
+    </test>
+</suite>
