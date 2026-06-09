@@ -34,7 +34,7 @@ import org.testng.annotations.DataProvider
 )
 class TestRunner : AbstractTestNGCucumberTests() {
 
-    @DataProvider(parallel = false)
+    @DataProvider(parallel = true)
     override fun scenarios(): Array<out Array<Any>>? {
         return super.scenarios()
     }
