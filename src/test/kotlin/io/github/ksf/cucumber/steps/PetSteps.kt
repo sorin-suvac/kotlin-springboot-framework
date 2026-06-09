@@ -25,6 +25,8 @@ package io.github.ksf.cucumber.steps;
 import io.cucumber.java.en.Then
 import io.cucumber.java.en.When
 import io.github.ksf.api.ApiClient
+import io.github.ksf.model.Pet
+import io.github.ksf.utils.JsonUtils
 import org.apache.logging.log4j.LogManager
 import org.assertj.core.api.Assertions.assertThat
 import org.springframework.beans.factory.annotation.Autowired
@@ -49,5 +51,15 @@ class PetSteps {
     @Then("the pet is available")
     fun thePetIsAvailable() {
         assertThat(apiClient.getResponse().body).`as`("assert pet is available").contains("available")
+    }
+
+    @When("I create a new pet")
+    fun createNewPet(pets: List<Pet>) {
+        val url = apiClient.getBaseUrl() + "pet/"
+        for (pet in pets) {
+            apiClient.post(url, JsonUtils.toJson(pet))
+            val response = apiClient.get(url)
+            apiClient.setResponse(response)
+        }
     }
 }

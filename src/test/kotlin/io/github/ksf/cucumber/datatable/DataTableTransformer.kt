@@ -24,7 +24,11 @@ package io.github.ksf.cucumber.datatable
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import io.cucumber.java.DataTableType
 import io.cucumber.java.DefaultDataTableEntryTransformer
+import io.github.ksf.model.Category
+import io.github.ksf.model.Pet
+import io.github.ksf.model.Tag
 import java.lang.reflect.Type
 
 class DataTableTransformer {
@@ -34,5 +38,32 @@ class DataTableTransformer {
     @DefaultDataTableEntryTransformer
     fun defaultDataTableEntry(fromValue: Map<String, String>, toValueType: Type): Any {
         return objectMapper.convertValue(fromValue, objectMapper.constructType(toValueType))
+    }
+
+    @DataTableType
+    fun petEntry(entry: Map<String, String>): Pet {
+        return Pet(
+            name = entry["name"]!!,
+            photoUrls = entry["photoUrls"]!!
+                .split(",")
+                .map { it.trim() },
+
+            category = entry["category"]
+                ?.takeIf { it.isNotBlank() }
+                ?.let { Category(name = it) },
+
+            tags = entry["tags"]
+                ?.takeIf { it.isNotBlank() }
+                ?.split(",")
+                ?.map { Tag(name = it.trim()) },
+
+            status = entry["status"]
+                ?.takeIf { it.isNotBlank() }
+                ?.let {
+                    Pet.Status.entries.first { status ->
+                        status.value.equals(it, ignoreCase = true)
+                    }
+                }
+        )
     }
 }

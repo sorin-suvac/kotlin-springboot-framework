@@ -26,3 +26,10 @@ Feature: Pets
     When I get pet with id "819145"
     Then the response code is 200
     And the pet is available
+
+  Scenario: Create a new pet
+    When I create a new pet
+      | name | photoUrls                      | category | tags  | status    |
+      | Luna | https://example.com/photo1.jpg | dog      | t1,t2 | available |
+    Then the response code is 200
+    And the response body contains "Luna"
