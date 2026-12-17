@@ -22,18 +22,20 @@
 
 package io.github.ksf.api.metrics
 
+import io.cucumber.spring.ScenarioScope
 import org.springframework.stereotype.Component
 
 @Component
-class RequestMetricsComponent {
+@ScenarioScope
+open class RequestMetricsComponent {
 
-    private val requestDuration = ThreadLocal<Int>()
+    private var requestDuration: Long? = null
 
-    fun getRequestDuration(): Int {
-        return requestDuration.get()
+    open fun getRequestDuration(): Long {
+        return checkNotNull(requestDuration) { "No request duration has been recorded for this scenario" }
     }
 
-    fun setRequestDuration(d: Int) {
-        requestDuration.set(d)
+    open fun setRequestDuration(duration: Long) {
+        requestDuration = duration
     }
 }

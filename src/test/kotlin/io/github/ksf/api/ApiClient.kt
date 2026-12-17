@@ -23,6 +23,7 @@
 package io.github.ksf.api
 
 import io.github.ksf.api.metrics.RequestDurationListener
+import io.github.ksf.api.metrics.RequestMetricsComponent
 import io.github.ksf.utils.PropertiesClient
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -32,59 +33,35 @@ import org.apache.logging.log4j.LogManager
 import org.springframework.stereotype.Component
 
 @Component
-class ApiClient(private val requestDurationListener: RequestDurationListener) {
+class ApiClient(private val requestMetricsComponent: RequestMetricsComponent) {
 
     companion object {
         private val LOGGER = LogManager.getLogger(ApiClient::class.java)
         private val MEDIA_TYPE = PropertiesClient.getProperty("contentType").toMediaType()
     }
 
-    private val client = OkHttpClient.Builder().eventListenerFactory { requestDurationListener }.build()
-    private val response = ThreadLocal<ApiResponse>()
-    private lateinit var baseUrl: String
+    private val client = OkHttpClient.Builder()
+        .eventListenerFactory { RequestDurationListener(requestMetricsComponent) }
+        .build()
 
     fun get(url: String): ApiResponse {
-        val request = buildRequest("GET", url)
-        val response = execute(request)
-        return response
+        return execute(buildRequest("GET", url))
     }
 
     fun post(url: String, body: String): ApiResponse {
-        val request = buildRequest("POST", url, body)
-        val response = execute(request)
-        return response
+        return execute(buildRequest("POST", url, body))
     }
 
     fun put(url: String, body: String): ApiResponse {
-        val request = buildRequest("PUT", url, body)
-        val response = execute(request)
-        return response
+        return execute(buildRequest("PUT", url, body))
     }
 
     fun delete(url: String): ApiResponse {
-        val request = buildRequest("DELETE", url)
-        val response = execute(request)
-        return response
-    }
-
-    fun getResponse(): ApiResponse {
-        return response.get()
-    }
-
-    fun setResponse(rs: ApiResponse) {
-        response.set(rs)
-    }
-
-    fun getBaseUrl(): String {
-        return baseUrl
-    }
-
-    fun setBaseUrl(url: String) {
-        baseUrl = url
+        return execute(buildRequest("DELETE", url))
     }
 
     private fun buildRequest(verb: String, url: String, body: String = ""): Request {
-        LOGGER.debug("buildRequest: {}, {}, {}", verb, url, body)
+        LOGGER.debug("buildRequest: {}, {}", verb, url)
         var request = Request.Builder().url(url)
         when (verb) {
             "GET" -> request = request.get()
@@ -98,7 +75,7 @@ class ApiClient(private val requestDurationListener: RequestDurationListener) {
     private fun execute(request: Request): ApiResponse {
         client.newCall(request).execute().use { response ->
             val rs = ApiResponse(response.code, response.body?.string() ?: "null")
-            LOGGER.debug("execute: {}, {}", rs.code, rs.body)
+            LOGGER.debug("execute: {}", rs.code)
             return rs
         }
     }

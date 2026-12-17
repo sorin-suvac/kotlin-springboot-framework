@@ -32,4 +32,6 @@ Feature: Pets
       | name | photoUrls                      | category | tags  | status    |
       | Luna | https://example.com/photo1.jpg | dog      | t1,t2 | available |
     Then the response code is 200
-    And the response body contains "Luna"
+    And the response matches the pet
+      | name | photoUrls                      | category | tags  | status    |
+      | Luna | https://example.com/photo1.jpg | dog      | t1,t2 | available |

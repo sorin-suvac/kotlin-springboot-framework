@@ -24,9 +24,8 @@ package io.github.ksf.api.metrics
 
 import okhttp3.Call
 import okhttp3.EventListener
-import org.springframework.stereotype.Component
+import java.io.IOException
 
-@Component
 class RequestDurationListener(private val requestMetricsComponent: RequestMetricsComponent) : EventListener() {
 
     private var callStartNanos: Long = 0
@@ -37,7 +36,15 @@ class RequestDurationListener(private val requestMetricsComponent: RequestMetric
     }
 
     override fun callEnd(call: Call) {
+        recordDuration()
+    }
+
+    override fun callFailed(call: Call, ioe: IOException) {
+        recordDuration()
+    }
+
+    private fun recordDuration() {
         val durationMs = (System.nanoTime() - callStartNanos) / 1_000_000
-        requestMetricsComponent.setRequestDuration(durationMs.toInt())
+        requestMetricsComponent.setRequestDuration(durationMs)
     }
 }

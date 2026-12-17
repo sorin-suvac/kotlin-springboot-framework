@@ -22,11 +22,7 @@
 
 package io.github.ksf.model
 
-import com.squareup.moshi.Json
-
 data class Tag(
-    @Json(name = "id")
     val id: Long? = null,
-    @Json(name = "name")
     val name: String? = null
 )
