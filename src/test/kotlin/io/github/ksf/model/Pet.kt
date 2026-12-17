@@ -22,33 +22,25 @@
 
 package io.github.ksf.model
 
-import com.squareup.moshi.Json
-import com.squareup.moshi.JsonClass
+import com.fasterxml.jackson.annotation.JsonProperty
 
 data class Pet(
-    @Json(name = "name")
     val name: String,
-    @Json(name = "photoUrls")
     val photoUrls: List<String>,
-    @Json(name = "id")
     val id: Long? = null,
-    @Json(name = "category")
     val category: Category? = null,
-    @Json(name = "tags")
     val tags: List<Tag>? = null,
-    @Json(name = "status")
     val status: Status? = null
 ) {
 
-    @JsonClass(generateAdapter = false)
     enum class Status(val value: String) {
-        @Json(name = "available")
+        @JsonProperty("available")
         AVAILABLE("available"),
 
-        @Json(name = "pending")
+        @JsonProperty("pending")
         PENDING("pending"),
 
-        @Json(name = "sold")
+        @JsonProperty("sold")
         SOLD("sold");
     }
 }

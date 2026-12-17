@@ -24,7 +24,8 @@ package io.github.ksf.cucumber.steps;
 
 import io.cucumber.java.en.Then
 import io.cucumber.java.en.When
-import io.github.ksf.api.ApiClient
+import io.github.ksf.api.PetService
+import io.github.ksf.cucumber.context.ScenarioContext
 import io.github.ksf.model.Pet
 import io.github.ksf.utils.JsonUtils
 import org.apache.logging.log4j.LogManager
@@ -38,28 +39,37 @@ class PetSteps {
     }
 
     @Autowired
-    private lateinit var apiClient: ApiClient
+    private lateinit var petService: PetService
+
+    @Autowired
+    private lateinit var scenarioContext: ScenarioContext
 
     @When("I get pet with id {string}")
     fun iGetPetWithId(id: String) {
-        val url = apiClient.getBaseUrl() + "pet/" + id
-        LOGGER.debug("iGetPetWithId: {}", url)
-        val response = apiClient.get(url)
-        apiClient.setResponse(response)
+        LOGGER.debug("iGetPetWithId: {}", id)
+        petService.getPet(id)
     }
 
     @Then("the pet is available")
     fun thePetIsAvailable() {
-        assertThat(apiClient.getResponse().body).`as`("assert pet is available").contains("available")
+        val pet = JsonUtils.fromJson<Pet>(scenarioContext.getResponse().body)
+        assertThat(pet.status).`as`("assert pet status").isEqualTo(Pet.Status.AVAILABLE)
     }
 
     @When("I create a new pet")
     fun createNewPet(pets: List<Pet>) {
-        val url = apiClient.getBaseUrl() + "pet/"
-        for (pet in pets) {
-            apiClient.post(url, JsonUtils.toJson(pet))
-            val response = apiClient.get(url)
-            apiClient.setResponse(response)
-        }
+        petService.createPets(pets)
+    }
+
+    @Then("the response matches the pet")
+    fun theResponseMatchesThePet(expectedPet: Pet) {
+        val actualPet = JsonUtils.fromJson<Pet>(scenarioContext.getResponse().body)
+        assertThat(actualPet.id).`as`("assert server assigned pet id").isNotNull()
+        assertThat(actualPet.name).isEqualTo(expectedPet.name)
+        assertThat(actualPet.photoUrls).isEqualTo(expectedPet.photoUrls)
+        assertThat(actualPet.category?.name).isEqualTo(expectedPet.category?.name)
+        assertThat(actualPet.tags.orEmpty().map { it.name })
+            .containsExactlyElementsOf(expectedPet.tags.orEmpty().map { it.name })
+        assertThat(actualPet.status).isEqualTo(expectedPet.status)
     }
 }
