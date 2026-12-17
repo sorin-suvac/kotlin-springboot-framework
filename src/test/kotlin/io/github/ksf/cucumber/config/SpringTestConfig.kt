@@ -24,7 +24,9 @@ package io.github.ksf.cucumber.config
 
 import org.springframework.boot.test.context.TestConfiguration
 import org.springframework.context.annotation.ComponentScan
+import org.springframework.context.annotation.PropertySource
 
 @TestConfiguration
 @ComponentScan(basePackages = ["io.github.ksf"])
+@PropertySource("classpath:config/config.properties")
 open class SpringTestConfig

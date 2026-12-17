@@ -24,18 +24,20 @@ package io.github.ksf.api
 
 import io.github.ksf.cucumber.context.ScenarioContext
 import io.github.ksf.utils.JsonUtils
-import io.github.ksf.utils.PropertiesClient
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
 
 @Component
 class ApiService(
     private val apiClient: ApiClient,
-    private val scenarioContext: ScenarioContext
+    private val scenarioContext: ScenarioContext,
+    @Value($$"${baseUrl}")
+    baseUrl: String
 ) {
 
-    private val baseUrl: HttpUrl = PropertiesClient.getProperty("baseUrl").toHttpUrl()
+    private val baseUrl: HttpUrl = baseUrl.toHttpUrl()
 
     fun get(endpoint: String): ApiResponse {
         return record(apiClient.get(resolve(endpoint)))

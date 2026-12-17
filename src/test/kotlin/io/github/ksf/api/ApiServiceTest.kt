@@ -39,19 +39,20 @@ import org.testng.annotations.Test
 class ApiServiceTest {
 
     private lateinit var server: MockWebServer
+    private lateinit var originalBaseUrl: String
     private lateinit var scenarioContext: ScenarioContext
     private lateinit var requestMetricsComponent: RequestMetricsComponent
     private lateinit var petService: PetService
 
     @BeforeMethod
     fun setUp() {
+        originalBaseUrl = PropertiesClient.getProperty("baseUrl")
         server = MockWebServer()
         server.start()
-        PropertiesClient.setProperty("baseUrl", server.url("/v2/").toString())
         scenarioContext = ScenarioContext()
         requestMetricsComponent = RequestMetricsComponent()
         val apiClient = ApiClient(requestMetricsComponent)
-        petService = PetService(ApiService(apiClient, scenarioContext))
+        petService = PetService(ApiService(apiClient, scenarioContext, server.url("/v2/").toString()))
     }
 
     @AfterMethod
@@ -95,5 +96,6 @@ class ApiServiceTest {
         assertThat(actualPet.tags.orEmpty().map { it.name }).containsExactly("t1", "t2")
         assertThat(actualPet.status).isEqualTo(Pet.Status.AVAILABLE)
         assertThat(requestMetricsComponent.getRequestDuration()).isGreaterThanOrEqualTo(0L)
+        assertThat(PropertiesClient.getProperty("baseUrl")).isEqualTo(originalBaseUrl)
     }
 }
